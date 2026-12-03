@@ -3,11 +3,20 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PUBLICAS = ["/login", "/manifest.webmanifest", "/sw.js", "/offline"];
 
+const AVISO_CONFIG = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Configuração pendente</title><body style="font-family:system-ui;background:#051a39;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px"><div style="max-width:28rem"><h1>Configuração pendente</h1><p>Faltam as variáveis <code>NEXT_PUBLIC_SUPABASE_URL</code> e/ou <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>. Cadastre as duas nas variáveis de build e nas variáveis do Worker e faça um novo deploy.</p></div></body></html>`;
+
 export async function middleware(request: NextRequest) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const chave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !chave) {
+    console.error("Configuração ausente: NEXT_PUBLIC_SUPABASE_URL ou NEXT_PUBLIC_SUPABASE_ANON_KEY");
+    return new NextResponse(AVISO_CONFIG, { status: 503, headers: { "content-type": "text/html; charset=utf-8" } });
+  }
+
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    url,
+    chave,
     {
       cookies: {
         getAll: () => request.cookies.getAll(),
