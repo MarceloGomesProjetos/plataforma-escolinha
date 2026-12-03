@@ -1,6 +1,6 @@
-# Plataforma Escolinha
+# ApitoNaBase
 
-PWA white-label de gestão para escolinhas de futebol (FloripaShort). Next.js 15 + Supabase, hospedado no Cloudflare Workers.
+Plataforma white-label de gestão para escolinhas e projetos esportivos de base (FloripaShort). Começa pelo futebol e serve para outros esportes. Next.js 15 + Supabase, hospedado no Cloudflare Workers.
 
 Fase 2 (este código): alunos e responsáveis, categoria automática por ano de nascimento, turmas, equipe, chamada pelo celular com modo offline e área do responsável. Financeiro, convocação e lojinha vêm nas fases 3 e 4.
 

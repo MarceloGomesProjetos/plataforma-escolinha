@@ -3,9 +3,9 @@ import "./globals.css";
 import { RegistrarSW } from "@/components/registrar-sw";
 
 export const metadata: Metadata = {
-  title: "Escolinha",
-  description: "Gestão de alunos, turmas, chamada e mensalidades",
-  appleWebApp: { capable: true, title: "Escolinha", statusBarStyle: "default" },
+  title: "ApitoNaBase",
+  description: "Gestão de escolinhas e projetos esportivos",
+  appleWebApp: { capable: true, title: "ApitoNaBase", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Escolinha de Futebol",
-    short_name: "Escolinha",
-    description: "Alunos, turmas, chamada e mensalidades",
+    name: "ApitoNaBase",
+    short_name: "ApitoNaBase",
+    description: "Gestão de escolinhas e projetos esportivos: alunos, turmas, chamada e mensalidades",
     start_url: "/",
     display: "standalone",
     background_color: "#fafafa",
