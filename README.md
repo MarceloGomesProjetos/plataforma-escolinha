@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Plataforma Escolinha
 
-## Getting Started
+PWA white-label de gestão para escolinhas de futebol (FloripaShort). Next.js 15 + Supabase.
 
-First, run the development server:
+Fase 2 (este código): alunos e responsáveis, categoria automática por ano de nascimento, turmas, equipe, chamada pelo celular com modo offline e área do responsável. Financeiro, convocação e lojinha vêm nas fases 3 e 4.
+
+## Como rodar
+
+1. Crie um projeto no [Supabase](https://supabase.com) (região São Paulo).
+2. Em **Authentication > Providers > Phone**, ative o login por telefone e configure um provedor de SMS (Twilio, MessageBird, Vonage ou Textlocal). Sem isso o código de login não chega.
+3. No **SQL Editor**, rode `supabase/migrations/20261203000001_nucleo.sql` e depois `supabase/seed_primeira_escolinha.sql` com os dados reais.
+4. Copie `.env.example` para `.env.local` e preencha a URL e a chave anon (Settings > API).
+5. `npm install` e `npm run dev`. Para publicar, importe o repositório na Vercel com as mesmas variáveis.
+
+## Perfis
+
+| Perfil | Entra em | Como ganha acesso |
+| --- | --- | --- |
+| Admin | `/admin` | Cadastrado na tabela `equipe` com papel admin |
+| Treinador | `/treinador` | Admin cadastra em Equipe; o acesso libera no primeiro login com o celular |
+| Responsável | `/responsavel` | Cadastrado junto com o aluno; libera no primeiro login com o celular |
+| Super admin | todas | Linha em `super_admins` |
+
+## Regras importantes
+
+- **Isolamento:** toda tabela tem `escolinha_id` e políticas RLS. Os testes em `supabase/tests/` cobrem isolamento entre escolinhas e entre pais.
+- **Categoria:** `Sub-(idade que completa no ano + 1)`. Ex.: em 2027, nascido em 2017 = Sub-11. A coluna `escolinhas.ajuste_categoria` desloca a regra se a liga usar outra convenção.
+- **Chamada offline:** a chamada fica salva no IndexedDB do celular e é enviada quando a conexão volta (`src/lib/fila-offline.ts`). A gravação é idempotente: a última versão da chamada do dia vence.
+
+## Testes do banco
+
+Com Postgres 15+ local:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+createdb escolinha_test
+psql -d escolinha_test -f supabase/tests/auth_stub.sql -f supabase/migrations/20261203000001_nucleo.sql -f supabase/tests/rls_test.sql
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
