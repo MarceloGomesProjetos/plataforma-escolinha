@@ -1,6 +1,6 @@
 # Plataforma Escolinha
 
-PWA white-label de gestão para escolinhas de futebol (FloripaShort). Next.js 15 + Supabase.
+PWA white-label de gestão para escolinhas de futebol (FloripaShort). Next.js 15 + Supabase, hospedado no Cloudflare Workers.
 
 Fase 2 (este código): alunos e responsáveis, categoria automática por ano de nascimento, turmas, equipe, chamada pelo celular com modo offline e área do responsável. Financeiro, convocação e lojinha vêm nas fases 3 e 4.
 
@@ -10,7 +10,22 @@ Fase 2 (este código): alunos e responsáveis, categoria automática por ano de 
 2. Em **Authentication > Providers > Phone**, ative o login por telefone e configure um provedor de SMS (Twilio, MessageBird, Vonage ou Textlocal). Sem isso o código de login não chega.
 3. No **SQL Editor**, rode `supabase/migrations/20261203000001_nucleo.sql` e depois `supabase/seed_primeira_escolinha.sql` com os dados reais.
 4. Copie `.env.example` para `.env.local` e preencha a URL e a chave anon (Settings > API).
-5. `npm install` e `npm run dev`. Para publicar, importe o repositório na Vercel com as mesmas variáveis.
+5. `npm install` e `npm run dev`.
+
+## Deploy na Cloudflare (Workers)
+
+O app roda no Cloudflare Workers com o adaptador [OpenNext](https://developers.cloudflare.com/workers/framework-guides/web-apps/opennext/). O Supabase continua sendo o banco.
+
+**Pelo painel (deploy automático a cada push na `main`):**
+
+1. No painel da Cloudflare, vá em **Workers & Pages > Create > Import a repository** e escolha `plataforma-escolinha`.
+2. Build command: `npx opennextjs-cloudflare build`. Deploy command: `npx opennextjs-cloudflare deploy`.
+3. Em **Build variables and secrets**, cadastre `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Elas precisam existir na hora do build, porque o Next.js embute as variáveis `NEXT_PUBLIC_` no código.
+4. Depois do primeiro deploy, adicione o domínio próprio em **Settings > Domains & Routes**.
+
+**Pela linha de comando:** `npx wrangler login` e depois `npm run deploy`, com as variáveis no `.env.local`.
+
+Para testar localmente no mesmo runtime da Cloudflare: `npm run preview`.
 
 ## Perfis
 
