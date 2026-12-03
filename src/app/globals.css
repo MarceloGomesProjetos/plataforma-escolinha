@@ -8,6 +8,10 @@
 @theme inline {
   --color-marca: var(--cor-primaria);
   --color-marca-2: var(--cor-secundaria);
+  /* Identidade ApitoNaBase (telas da plataforma, antes do login) */
+  --color-apito-navy: #051a39;
+  --color-apito-lima: #b0fb02;
+  --color-apito-ciano: #08f0f2;
 }
 
 .campo {
@@ -24,4 +28,7 @@
 }
 .rotulo {
   @apply mb-1 block text-sm font-medium text-zinc-700;
+}
+.botao-apito {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-apito-lima px-4 py-2 font-semibold text-apito-navy disabled:opacity-50;
 }

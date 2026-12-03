@@ -1,10 +1,10 @@
 // Service worker simples: guarda as páginas visitadas para abrir sem sinal.
 // A fila de chamadas offline fica no IndexedDB (ver src/lib/fila-offline.ts).
-const CACHE = "escolinha-v1";
+const CACHE = "escolinha-v2";
 const OFFLINE = "/offline";
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.add(OFFLINE)));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([OFFLINE, "/brand/apitonabase-logo.webp"])));
   self.skipWaiting();
 });
 
