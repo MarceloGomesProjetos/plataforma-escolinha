@@ -21,7 +21,9 @@ O app roda no Cloudflare Workers com o adaptador [OpenNext](https://developers.c
 1. No painel da Cloudflare, vá em **Workers & Pages > Create > Import a repository** e escolha `plataforma-escolinha`.
 2. Build command: `npx opennextjs-cloudflare build`. Deploy command: `npx opennextjs-cloudflare deploy`.
 3. Em **Build variables and secrets**, cadastre `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Elas precisam existir na hora do build, porque o Next.js embute as variáveis `NEXT_PUBLIC_` no código.
-4. Depois do primeiro deploy, adicione o domínio próprio em **Settings > Domains & Routes**.
+4. Depois do primeiro deploy, adicione o domínio `apitonabase.floripashort.com.br` em **Settings > Domains & Routes > Custom domain**. Isso exige que a zona `floripashort.com.br` esteja na Cloudflare.
+
+Todas as escolinhas usam o mesmo endereço: o app descobre a escolinha pelo celular de quem faz login, e a marca (logo e cores) muda conforme a escolinha.
 
 **Pela linha de comando:** `npx wrangler login` e depois `npm run deploy`, com as variáveis no `.env.local`.
 
