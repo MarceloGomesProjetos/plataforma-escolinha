@@ -5,6 +5,25 @@ import { criarClienteNavegador } from "@/lib/supabase/client";
 import { normalizarTelefone } from "@/lib/telefone";
 import { TelaPlataforma } from "@/components/tela-plataforma";
 
+/** Traduz os erros do Supabase Auth para algo que a pessoa (ou o suporte) entenda. */
+function mensagemDeErro(e: { code?: string; message?: string; status?: number }): string {
+  switch (e.code) {
+    case "phone_provider_disabled":
+      return "O login por celular ainda não foi ativado nesta plataforma. Avise a coordenação.";
+    case "over_sms_send_rate_limit":
+    case "over_request_rate_limit":
+      return "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.";
+    case "sms_send_failed":
+      return "O SMS não pôde ser enviado para este número. Confira o celular e tente de novo.";
+    case "otp_expired":
+      return "Código vencido. Peça um novo código.";
+    case "invalid_credentials":
+      return "Código inválido. Confira os números e tente de novo.";
+    default:
+      return `Não foi possível concluir agora (${e.code ?? e.status ?? "erro"}). Tente de novo em instantes.`;
+  }
+}
+
 export default function Login() {
   const router = useRouter();
   const [etapa, setEtapa] = useState<"telefone" | "codigo">("telefone");
@@ -21,7 +40,10 @@ export default function Login() {
     setCarregando(true);
     const { error } = await criarClienteNavegador().auth.signInWithOtp({ phone: "+" + tel });
     setCarregando(false);
-    if (error) return setErro("Não foi possível enviar o código. Tente de novo em instantes.");
+    if (error) {
+      console.error("signInWithOtp", error);
+      return setErro(mensagemDeErro(error));
+    }
     setEtapa("codigo");
   }
 
@@ -32,7 +54,10 @@ export default function Login() {
     setCarregando(true);
     const { error } = await criarClienteNavegador().auth.verifyOtp({ phone: "+" + tel, token: codigo, type: "sms" });
     setCarregando(false);
-    if (error) return setErro("Código inválido ou vencido.");
+    if (error) {
+      console.error("verifyOtp", error);
+      return setErro(error.code === "otp_expired" || error.code === "invalid_credentials" ? mensagemDeErro(error) : "Código inválido ou vencido.");
+    }
     router.replace("/");
     router.refresh();
   }
