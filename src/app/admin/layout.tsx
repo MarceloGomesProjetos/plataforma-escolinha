@@ -12,6 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           { href: "/admin/alunos", rotulo: "Alunos" },
           { href: "/admin/turmas", rotulo: "Turmas" },
           { href: "/admin/equipe", rotulo: "Equipe" },
+          { href: "/admin/lista-espera", rotulo: "Lista de espera" },
           { href: "/treinador", rotulo: "Chamada" },
         ]}
       />

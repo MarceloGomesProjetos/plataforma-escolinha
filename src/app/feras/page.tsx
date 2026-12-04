@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { criarClientePublico } from "@/lib/supabase/publico";
+import { FormListaEspera } from "./lista-espera";
 
 /*
  * Landing page pública "Para os feras": vitrine da escolinha para atletas e famílias.
- * Não usa o banco: todo o conteúdo está no objeto ESCOLINHA abaixo.
+ * O conteúdo está no objeto ESCOLINHA abaixo; do banco vêm só as vagas (função vagas_escolinha)
+ * e a inscrição na lista de espera (função entrar_lista_espera).
  * Troque os valores marcados com TROCAR antes de divulgar o link.
  */
 const ESCOLINHA = {
   nome: "Feras Futsal",
+  slug: "feras-futsal", // precisa ser igual ao slug da escolinha no banco
+  capacidade: 80, // usado só se o banco não responder
   razaoSocial: "Feras Futsal (Associação Privada)",
   cnpj: "60.289.153/0001-22",
   cidade: "Rio Negrinho/SC",
@@ -18,11 +23,6 @@ const ESCOLINHA = {
   logo: "/brand/feras-futsal-logo.webp",
   app: "/login", // app ApitoNaBase (mesmo endereço desta página)
   anoInscricoes: 2027,
-  numeros: [
-    { valor: "80+", rotulo: "feras em quadra" },
-    { valor: "4", rotulo: "treinadores" },
-    { valor: "100%", rotulo: "sem fins lucrativos" },
-  ],
   // Categorias pela regra do app: Sub-(idade que o atleta completa no ano + 1)
   turmas: [
     { categoria: "Sub-7", nascidos: "2020 e 2021", dias: "Terça e quinta", horario: "17h às 18h" },
@@ -65,6 +65,7 @@ const APP = [
 const FAQ = [
   { p: "Precisa saber jogar para entrar?", r: "Não. Temos turmas para quem está começando e para quem já joga. O treinador coloca cada fera no ritmo certo." },
   { p: "Como funciona a aula experimental?", r: "Chame no WhatsApp, escolha o dia da turma da categoria do seu filho e venha com roupa leve, tênis de futsal e garrafinha de água." },
+  { p: "E se as turmas estiverem lotadas?", r: "Entre na lista de espera aqui na página. As vagas que abrem são oferecidas por ordem de chegada, e a gente chama no WhatsApp." },
   { p: "Qual a idade mínima?", r: "A partir de 5 anos. A categoria é definida pelo ano de nascimento." },
   { p: "Meninas podem participar?", r: "Claro! O futsal é para todo mundo e as turmas são abertas para meninas e meninos." },
   { p: "Como pago a mensalidade?", r: "Pelo app ApitoNaBase, com Pix. Todo mês chega o QR Code e o pagamento é confirmado sozinho." },
@@ -134,7 +135,33 @@ function Titulo({ selo, children, claro = false }: { selo: string; children: Rea
   );
 }
 
-export default function Feras() {
+// Vagas calculadas na hora a partir dos alunos ativos
+export const dynamic = "force-dynamic";
+
+type Vagas = { capacidade: number; ativos: number; vagas: number; na_fila: number };
+
+async function buscarVagas(): Promise<Vagas | null> {
+  const supabase = criarClientePublico();
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc("vagas_escolinha", { p_slug: ESCOLINHA.slug });
+  if (error || !data?.[0]) return null;
+  return data[0] as Vagas;
+}
+
+export default async function Feras() {
+  const v = await buscarVagas();
+  const capacidade = v?.capacidade ?? ESCOLINHA.capacidade;
+  const lotado = v ? v.vagas === 0 : null;
+  const numeros = [
+    { valor: String(capacidade), rotulo: "vagas no total" },
+    v
+      ? lotado
+        ? { valor: "Lotado", rotulo: "entre na lista de espera" }
+        : { valor: String(v.vagas), rotulo: v.vagas === 1 ? "vaga aberta" : "vagas abertas" }
+      : { valor: "4", rotulo: "treinadores" },
+    { valor: "100%", rotulo: "sem fins lucrativos" },
+  ];
+
   return (
     <div className="bg-white text-zinc-800">
       {/* Topo */}
@@ -148,6 +175,7 @@ export default function Feras() {
           <nav className="hidden items-center gap-6 text-sm font-medium text-white/80 md:flex">
             <a href="#valores" className="hover:text-white">Valores</a>
             <a href="#turmas" className="hover:text-white">Turmas</a>
+            <a href="#vagas" className="hover:text-white">Lista de espera</a>
             <a href="#app" className="hover:text-white">App</a>
             <a href="#duvidas" className="hover:text-white">Dúvidas</a>
           </nav>
@@ -176,7 +204,7 @@ export default function Feras() {
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-feras-amarelo/40 bg-feras-amarelo/10 px-3 py-1 text-sm font-semibold text-feras-amarelo">
               <span className="h-2 w-2 animate-pulse rounded-full bg-feras-amarelo" />
-              Inscrições {ESCOLINHA.anoInscricoes} abertas
+              {lotado ? "Turmas lotadas: lista de espera aberta" : `Inscrições ${ESCOLINHA.anoInscricoes} abertas`}
             </span>
             <h1 className="mt-5 text-5xl font-black leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
               Aqui nascem
@@ -188,7 +216,13 @@ export default function Feras() {
               volta pra casa querendo o próximo treino.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <BotaoWhats>Agendar aula experimental</BotaoWhats>
+              {lotado ? (
+                <a href="#vagas" className="inline-flex items-center justify-center rounded-full bg-feras-amarelo px-6 py-3.5 text-base font-bold text-feras-preto transition hover:scale-[1.03]">
+                  Entrar na lista de espera
+                </a>
+              ) : (
+                <BotaoWhats>Agendar aula experimental</BotaoWhats>
+              )}
               <a href="#turmas" className="inline-flex items-center justify-center rounded-full border border-white/25 px-6 py-3.5 font-semibold text-white transition hover:bg-white/10">
                 Ver turmas e horários
               </a>
@@ -226,7 +260,7 @@ export default function Feras() {
         {/* Números */}
         <div className="relative border-t border-white/10 bg-white/[0.03]">
           <dl className="mx-auto grid max-w-6xl grid-cols-3 divide-x divide-white/10 px-5 py-6 text-center">
-            {ESCOLINHA.numeros.map((n) => (
+            {numeros.map((n) => (
               <div key={n.rotulo} className="px-2">
                 <dt className="sr-only">{n.rotulo}</dt>
                 <dd className="text-3xl font-black text-feras-amarelo sm:text-4xl">{n.valor}</dd>
@@ -289,6 +323,40 @@ export default function Feras() {
               <BotaoWhats className="mt-5 px-5 py-3 text-sm">Perguntar agora</BotaoWhats>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Vagas e lista de espera */}
+      <section id="vagas" className="relative overflow-hidden bg-gradient-to-br from-feras-amarelo to-feras-ouro py-20 md:py-28">
+        <Icone nome="bola" className="absolute -right-16 -top-16 h-72 w-72 text-white/20" />
+        <div className="relative mx-auto grid max-w-6xl items-start gap-10 px-5 md:grid-cols-2">
+          <div className="text-feras-preto">
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-feras-preto/70">Vagas e lista de espera</p>
+            <h2 className="mt-2 text-3xl font-black leading-tight sm:text-4xl">
+              {lotado ? "As turmas estão lotadas, mas sempre abre vaga." : `Atendemos até ${capacidade} feras por vez.`}
+            </h2>
+            <p className="mt-4 text-lg text-feras-preto/80">
+              Para manter a qualidade do treino, o {ESCOLINHA.nome} trabalha com no máximo {capacidade} alunos. Quando as turmas
+              enchem, abrimos a lista de espera: as vagas que surgem são oferecidas por ordem de chegada.
+            </p>
+            {v && (
+              <div className="mt-8">
+                <div className="flex justify-between text-sm font-bold">
+                  <span>{v.ativos} de {capacidade} vagas ocupadas</span>
+                  {v.na_fila > 0 && <span>{v.na_fila} na fila</span>}
+                </div>
+                <div className="mt-2 h-4 overflow-hidden rounded-full bg-feras-preto/15">
+                  <div className="h-full rounded-full bg-feras-preto" style={{ width: `${Math.min(100, (v.ativos / capacidade) * 100)}%` }} />
+                </div>
+              </div>
+            )}
+            <ol className="mt-8 space-y-3 text-feras-preto/85">
+              <li><b>1.</b> Preencha o formulário e veja sua posição na fila.</li>
+              <li><b>2.</b> Quando abrir vaga na categoria, a gente chama no WhatsApp.</li>
+              <li><b>3.</b> Seu fera faz a aula experimental e começa a treinar.</li>
+            </ol>
+          </div>
+          <FormListaEspera slug={ESCOLINHA.slug} nome={ESCOLINHA.nome} />
         </div>
       </section>
 
