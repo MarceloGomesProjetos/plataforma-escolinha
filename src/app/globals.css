@@ -12,6 +12,10 @@
   --color-apito-navy: #051a39;
   --color-apito-lima: #b0fb02;
   --color-apito-ciano: #08f0f2;
+  /* Identidade Feras Futsal (landing page /feras) */
+  --color-feras-preto: #0b0b0b;
+  --color-feras-ouro: #e9a82b;
+  --color-feras-amarelo: #ffcc00;
 }
 
 .campo {
