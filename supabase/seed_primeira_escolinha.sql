@@ -1,8 +1,10 @@
 -- Rode no SQL Editor do Supabase depois da migração, trocando os valores.
 -- Cria a escolinha piloto e o primeiro admin (que entra com este celular).
 with e as (
-  insert into escolinhas (nome, slug, cor_primaria, cor_secundaria, mensalidade_padrao, dia_vencimento)
-  values ('Nome da Escolinha', 'nome-da-escolinha', '#15803d', '#facc15', 100.00, 10)
+  insert into escolinhas (nome, slug, esporte, cor_primaria, cor_secundaria, mensalidade_padrao, dia_vencimento,
+                          cidade, whatsapp, instagram, landing_publica)
+  values ('Nome da Escolinha', 'nome-da-escolinha', 'futebol', '#15803d', '#facc15', 100.00, 10,
+          'Cidade/UF', '5548900000000', 'instagram_da_escola', true)
   returning id
 )
 insert into equipe (escolinha_id, papel, nome, telefone)
