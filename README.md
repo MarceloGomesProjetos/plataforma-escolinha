@@ -8,7 +8,7 @@ Fase 2 (este código): alunos e responsáveis, categoria automática por ano de 
 
 1. Crie um projeto no [Supabase](https://supabase.com) (região São Paulo).
 2. Em **Authentication > Providers > Phone**, ative o login por telefone e configure um provedor de SMS (Twilio, MessageBird, Vonage ou Textlocal). Sem isso o código de login não chega.
-3. No **SQL Editor**, rode `supabase/migrations/20261203000001_nucleo.sql` e depois `supabase/seed_primeira_escolinha.sql` com os dados reais.
+3. No **SQL Editor**, rode os arquivos de `supabase/migrations/` em ordem e depois `supabase/seed_primeira_escolinha.sql` com os dados reais.
 4. Copie `.env.example` para `.env.local` e preencha a URL e a chave anon (Settings > API).
 5. `npm install` e `npm run dev`.
 
@@ -21,7 +21,7 @@ O app roda no Cloudflare Workers com o adaptador [OpenNext](https://developers.c
 1. No painel da Cloudflare, vá em **Workers & Pages > Create > Import a repository** e escolha `plataforma-escolinha`.
 2. Build command: `npx opennextjs-cloudflare build`. Deploy command: `npx opennextjs-cloudflare deploy`.
 3. Cadastre `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` **nos dois lugares**: em **Settings > Build > Variables and secrets** (o Next.js embute as variáveis `NEXT_PUBLIC_` no código do navegador durante o build) e em **Settings > Variables and Secrets** (usadas pelo servidor). Se faltarem, o app mostra a tela "Configuração pendente".
-4. Opcional: para quem abre o endereço sem estar logado ver a landing da escolinha em vez do login, crie a variável `PAGINA_INICIAL_PUBLICA` com o valor `/feras` em **Settings > Variables and Secrets**. Quem já está logado continua indo direto para o app.
+4. Opcional: para quem abre o endereço sem estar logado ver a landing de uma escolinha em vez do login, crie a variável `PAGINA_INICIAL_PUBLICA` com o valor `/<slug>` (ex.: `/feras-futsal`) em **Settings > Variables and Secrets**. Quem já está logado continua indo direto para o app.
 5. Depois do primeiro deploy, adicione o domínio `apitonabase.floripashort.com.br` em **Settings > Domains & Routes > Custom domain**. Isso exige que a zona `floripashort.com.br` esteja na Cloudflare.
 
 Todas as escolinhas usam o mesmo endereço: o app descobre a escolinha pelo celular de quem faz login, e a marca (logo e cores) muda conforme a escolinha.
@@ -29,6 +29,18 @@ Todas as escolinhas usam o mesmo endereço: o app descobre a escolinha pelo celu
 **Pela linha de comando:** `npx wrangler login` e depois `npm run deploy`, com as variáveis no `.env.local`.
 
 Para testar localmente no mesmo runtime da Cloudflare: `npm run preview`.
+
+## Landing pública de cada escolinha
+
+Cada escolinha tem uma página pública em `/<slug>` (ex.: `/feras-futsal`), com turmas, vagas, lista de espera e botão de WhatsApp. Não precisa mexer no código: tudo vem da tabela `escolinhas`.
+
+- `landing_publica = true` liga a página (desligada, o endereço dá 404).
+- `esporte` (`futebol`, `futsal`, `basquete`, `volei`, `handebol`, `outro`) ajusta os textos padrão.
+- `whatsapp` (só dígitos, com 55), `instagram`, `cidade`, `endereco`, `razao_social`, `cnpj`, `logo_url`.
+- `landing` (JSON, tudo opcional): `apelido` ("fera", "craque"), `hero_titulo`, `hero_destaque`, `hero_texto`, `ano_inscricoes`, `sem_fins_lucrativos`, `cores` (`fundo`, `destaque`, `destaque2`), `turmas`, `valores`, `faq`, `chamada_final`.
+- Turmas: se a escolinha tiver turmas ativas cadastradas no app, a página mostra essas. Se não tiver, usa a lista escrita em `landing.turmas`.
+
+O endereço antigo `/feras` continua funcionando e mostra a página da `feras-futsal`.
 
 ## Perfis
 

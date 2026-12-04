@@ -3,11 +3,20 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PUBLICAS = ["/login", "/feras", "/manifest.webmanifest", "/sw.js", "/offline"];
 
+// Primeiros segmentos usados pelo app. Qualquer outro endereço de um segmento só (/<slug>)
+// é a landing pública de uma escolinha.
+const RESERVADAS = new Set(["admin", "treinador", "responsavel", "sem-acesso", "login", "offline", "api", "plataforma"]);
+
+function ehLanding(caminho: string) {
+  const m = caminho.match(/^\/([a-z0-9-]+)\/?$/);
+  return !!m && !RESERVADAS.has(m[1]);
+}
+
 const AVISO_CONFIG = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Configuração pendente</title><body style="font-family:system-ui;background:#051a39;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px"><div style="max-width:28rem"><h1>Configuração pendente</h1><p>Faltam as variáveis <code>NEXT_PUBLIC_SUPABASE_URL</code> e/ou <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>. Cadastre as duas nas variáveis de build e nas variáveis do Worker e faça um novo deploy.</p></div></body></html>`;
 
 export async function middleware(request: NextRequest) {
-  // Landing page pública: não depende do Supabase nem de sessão
-  if (request.nextUrl.pathname.startsWith("/feras")) return NextResponse.next();
+  // Landing pública (/feras e /<slug>): não depende de sessão
+  if (ehLanding(request.nextUrl.pathname)) return NextResponse.next();
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const chave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
