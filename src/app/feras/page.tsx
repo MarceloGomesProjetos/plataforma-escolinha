@@ -7,14 +7,19 @@ import Link from "next/link";
  * Troque os valores marcados com TROCAR antes de divulgar o link.
  */
 const ESCOLINHA = {
-  nome: "Escolinha de Futebol", // TROCAR pelo nome oficial
-  cidade: "Florianópolis/SC",
-  endereco: "Endereço do campo, bairro", // TROCAR
-  whatsapp: "5548900000000", // TROCAR: DDI + DDD + número, só dígitos
-  instagram: "", // opcional, ex.: "escolinha.feras"
+  nome: "Feras Futsal",
+  razaoSocial: "Feras Futsal (Associação Privada)",
+  cnpj: "60.289.153/0001-22",
+  cidade: "Rio Negrinho/SC",
+  endereco: "Rua Alberto José Trouche, 239, Pinheirinho, CEP 89296-090",
+  whatsapp: "5547991390702", // DDI + DDD + número, só dígitos
+  whatsappExibir: "(47) 99139-0702",
+  instagram: "ferasfutsalrn",
+  logo: "/brand/feras-futsal-logo.webp",
+  app: "/login", // app ApitoNaBase (mesmo endereço desta página)
   anoInscricoes: 2027,
   numeros: [
-    { valor: "80+", rotulo: "feras em campo" },
+    { valor: "80+", rotulo: "feras em quadra" },
     { valor: "4", rotulo: "treinadores" },
     { valor: "100%", rotulo: "sem fins lucrativos" },
   ],
@@ -30,11 +35,11 @@ const ESCOLINHA = {
 
 const linkWhats = (texto: string) =>
   `https://wa.me/${ESCOLINHA.whatsapp}?text=${encodeURIComponent(texto)}`;
-const MSG_AULA = `Olá! Quero agendar uma aula experimental na ${ESCOLINHA.nome}.`;
+const MSG_AULA = `Olá! Quero agendar uma aula experimental no ${ESCOLINHA.nome}.`;
 
 export const metadata: Metadata = {
   title: `${ESCOLINHA.nome} | Aqui nascem os feras`,
-  description: `Futebol infantil em ${ESCOLINHA.cidade}: respeito, amizade e muita bola no pé. Inscrições ${ESCOLINHA.anoInscricoes} abertas.`,
+  description: `Futsal infantil em ${ESCOLINHA.cidade}: respeito, amizade e muita bola no pé. Inscrições ${ESCOLINHA.anoInscricoes} abertas.`,
   openGraph: {
     title: `${ESCOLINHA.nome} | Aqui nascem os feras`,
     description: `Inscrições ${ESCOLINHA.anoInscricoes} abertas. Agende uma aula experimental.`,
@@ -44,7 +49,7 @@ export const metadata: Metadata = {
 };
 
 const VALORES = [
-  { titulo: "Respeito", texto: "Pelo colega, pelo adversário, pelo treinador e pelo árbitro. Dentro e fora de campo.", icone: "aperto" },
+  { titulo: "Respeito", texto: "Pelo colega, pelo adversário, pelo treinador e pelo árbitro. Dentro e fora da quadra.", icone: "aperto" },
   { titulo: "Disciplina", texto: "Chegar no horário, ouvir, treinar firme. É assim que o fera evolui.", icone: "apito" },
   { titulo: "Amizade", texto: "Time é família. Aqui ninguém fica no banco da turma.", icone: "estrela" },
   { titulo: "Diversão", texto: "Criança aprende brincando. Cada treino tem que terminar com sorriso.", icone: "bola" },
@@ -59,10 +64,10 @@ const APP = [
 
 const FAQ = [
   { p: "Precisa saber jogar para entrar?", r: "Não. Temos turmas para quem está começando e para quem já joga. O treinador coloca cada fera no ritmo certo." },
-  { p: "Como funciona a aula experimental?", r: "Chame no WhatsApp, escolha o dia da turma da categoria do seu filho e venha com roupa leve, chuteira ou tênis e garrafinha de água." },
+  { p: "Como funciona a aula experimental?", r: "Chame no WhatsApp, escolha o dia da turma da categoria do seu filho e venha com roupa leve, tênis de futsal e garrafinha de água." },
   { p: "Qual a idade mínima?", r: "A partir de 5 anos. A categoria é definida pelo ano de nascimento." },
-  { p: "Meninas podem participar?", r: "Claro! O futebol é para todo mundo e as turmas são abertas para meninas e meninos." },
-  { p: "Como pago a mensalidade?", r: "Pelo app da escolinha, com Pix. Todo mês chega o QR Code e o pagamento é confirmado sozinho." },
+  { p: "Meninas podem participar?", r: "Claro! O futsal é para todo mundo e as turmas são abertas para meninas e meninos." },
+  { p: "Como pago a mensalidade?", r: "Pelo app ApitoNaBase, com Pix. Todo mês chega o QR Code e o pagamento é confirmado sozinho." },
 ];
 
 function Icone({ nome, className = "h-7 w-7" }: { nome: string; className?: string }) {
@@ -112,7 +117,7 @@ function BotaoWhats({ children, className = "" }: { children: React.ReactNode; c
       href={linkWhats(MSG_AULA)}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex items-center justify-center gap-2 rounded-full bg-apito-lima px-6 py-3.5 text-base font-bold text-apito-navy shadow-[0_0_30px_-6px_var(--color-apito-lima)] transition hover:scale-[1.03] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-apito-ciano ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full bg-feras-amarelo px-6 py-3.5 text-base font-bold text-feras-preto shadow-[0_0_30px_-6px_var(--color-feras-amarelo)] transition hover:scale-[1.03] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-feras-ouro ${className}`}
     >
       <Icone nome="whats" className="h-5 w-5" />
       {children}
@@ -123,8 +128,8 @@ function BotaoWhats({ children, className = "" }: { children: React.ReactNode; c
 function Titulo({ selo, children, claro = false }: { selo: string; children: React.ReactNode; claro?: boolean }) {
   return (
     <div className="mb-10 max-w-2xl">
-      <p className={`text-sm font-bold uppercase tracking-[0.2em] ${claro ? "text-apito-ciano" : "text-emerald-700"}`}>{selo}</p>
-      <h2 className={`mt-2 text-3xl font-black leading-tight sm:text-4xl ${claro ? "text-white" : "text-apito-navy"}`}>{children}</h2>
+      <p className={`text-sm font-bold uppercase tracking-[0.2em] ${claro ? "text-feras-ouro" : "text-amber-600"}`}>{selo}</p>
+      <h2 className={`mt-2 text-3xl font-black leading-tight sm:text-4xl ${claro ? "text-white" : "text-feras-preto"}`}>{children}</h2>
     </div>
   );
 }
@@ -136,9 +141,8 @@ export default function Feras() {
       <header className="absolute inset-x-0 top-0 z-10">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
           <a href="#inicio" className="flex items-center gap-2 font-black text-white">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-apito-lima text-apito-navy">
-              <Icone nome="bola" className="h-6 w-6" />
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={ESCOLINHA.logo} alt="" width={40} height={40} className="h-10 w-10 rounded-xl bg-white object-contain p-0.5" />
             <span className="leading-tight">{ESCOLINHA.nome}</span>
           </a>
           <nav className="hidden items-center gap-6 text-sm font-medium text-white/80 md:flex">
@@ -147,15 +151,18 @@ export default function Feras() {
             <a href="#app" className="hover:text-white">App</a>
             <a href="#duvidas" className="hover:text-white">Dúvidas</a>
           </nav>
+          <Link href={ESCOLINHA.app} className="rounded-full border border-feras-amarelo/60 px-4 py-2 text-sm font-bold text-feras-amarelo transition hover:bg-feras-amarelo hover:text-feras-preto">
+            Entrar no app
+          </Link>
         </div>
       </header>
 
       {/* Hero */}
-      <section id="inicio" className="relative overflow-hidden bg-apito-navy text-white">
+      <section id="inicio" className="relative overflow-hidden bg-feras-preto text-white">
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute -right-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-apito-ciano/25 blur-3xl" />
-          <div className="absolute -bottom-40 -left-24 h-[26rem] w-[26rem] rounded-full bg-apito-lima/20 blur-3xl" />
-          {/* linhas do campo */}
+          <div className="absolute -right-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-feras-ouro/25 blur-3xl" />
+          <div className="absolute -bottom-40 -left-24 h-[26rem] w-[26rem] rounded-full bg-feras-amarelo/20 blur-3xl" />
+          {/* linhas da quadra */}
           <svg className="absolute inset-0 h-full w-full opacity-[0.07]" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 700" fill="none" stroke="white" strokeWidth="3">
             <rect x="40" y="40" width="1120" height="620" />
             <line x1="600" y1="40" x2="600" y2="660" />
@@ -167,17 +174,17 @@ export default function Feras() {
 
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-28 md:grid-cols-[1.15fr_0.85fr] md:pb-28 md:pt-36">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-apito-lima/40 bg-apito-lima/10 px-3 py-1 text-sm font-semibold text-apito-lima">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-apito-lima" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-feras-amarelo/40 bg-feras-amarelo/10 px-3 py-1 text-sm font-semibold text-feras-amarelo">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-feras-amarelo" />
               Inscrições {ESCOLINHA.anoInscricoes} abertas
             </span>
             <h1 className="mt-5 text-5xl font-black leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
               Aqui nascem
               <br />
-              os <span className="bg-gradient-to-r from-apito-lima to-apito-ciano bg-clip-text text-transparent">feras.</span>
+              os <span className="bg-gradient-to-r from-feras-amarelo to-feras-ouro bg-clip-text text-transparent">feras.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg text-white/75">
-              Futebol infantil com treino de verdade, valores de verdade e muita bola no pé. Seu filho joga, aprende a ser time e
+              Futsal infantil com treino de verdade, valores de verdade e muita bola no pé. Seu filho joga, aprende a ser time e
               volta pra casa querendo o próximo treino.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -190,23 +197,24 @@ export default function Feras() {
 
           {/* Cartão do fera */}
           <div className="relative mx-auto w-full max-w-xs">
-            <div className="absolute inset-0 rotate-6 rounded-3xl bg-gradient-to-br from-apito-lima to-apito-ciano opacity-80" />
-            <div className="relative rounded-3xl border border-white/15 bg-[#0a2550] p-6 shadow-2xl">
+            <div className="absolute inset-0 rotate-6 rounded-3xl bg-gradient-to-br from-feras-amarelo to-feras-ouro opacity-80" />
+            <div className="relative rounded-3xl border border-white/15 bg-zinc-900 p-6 shadow-2xl">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-5xl font-black text-apito-lima">99</p>
+                  <p className="text-5xl font-black text-feras-amarelo">99</p>
                   <p className="text-xs font-bold uppercase tracking-widest text-white/60">Fera</p>
                 </div>
-                <Icone nome="estrela" className="h-8 w-8 text-apito-ciano" />
+                <Icone nome="estrela" className="h-8 w-8 text-feras-ouro" />
               </div>
-              <div className="my-6 grid aspect-square place-items-center rounded-2xl bg-gradient-to-b from-white/10 to-transparent">
-                <Icone nome="bola" className="h-28 w-28 text-white/90" />
+              <div className="my-6 grid aspect-square place-items-center rounded-2xl bg-white p-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={ESCOLINHA.logo} alt={`Escudo do ${ESCOLINHA.nome}`} width={640} height={639} className="h-full w-full object-contain" />
               </div>
               <p className="text-center text-xl font-black uppercase tracking-wide">Seu filho aqui</p>
               <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
                 {[["RIT", "90"], ["DRI", "88"], ["AMI", "99"]].map(([k, v]) => (
                   <div key={k} className="rounded-lg bg-white/5 py-2">
-                    <p className="font-black text-apito-lima">{v}</p>
+                    <p className="font-black text-feras-amarelo">{v}</p>
                     <p className="text-white/60">{k}</p>
                   </div>
                 ))}
@@ -221,7 +229,7 @@ export default function Feras() {
             {ESCOLINHA.numeros.map((n) => (
               <div key={n.rotulo} className="px-2">
                 <dt className="sr-only">{n.rotulo}</dt>
-                <dd className="text-3xl font-black text-apito-lima sm:text-4xl">{n.valor}</dd>
+                <dd className="text-3xl font-black text-feras-amarelo sm:text-4xl">{n.valor}</dd>
                 <dd className="mt-1 text-xs text-white/70 sm:text-sm">{n.rotulo}</dd>
               </div>
             ))}
@@ -231,14 +239,14 @@ export default function Feras() {
 
       {/* Valores */}
       <section id="valores" className="mx-auto max-w-6xl px-5 py-20 md:py-28">
-        <Titulo selo="O que a gente ensina">Mais que futebol: formamos gente boa de bola e de caráter.</Titulo>
+        <Titulo selo="O que a gente ensina">Mais que futsal: formamos gente boa de bola e de caráter.</Titulo>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {VALORES.map((v) => (
-            <div key={v.titulo} className="group rounded-2xl border border-zinc-200 p-6 transition hover:-translate-y-1 hover:border-apito-ciano hover:shadow-lg">
-              <div className="grid h-12 w-12 place-items-center rounded-xl bg-apito-navy text-apito-lima transition group-hover:bg-apito-lima group-hover:text-apito-navy">
+            <div key={v.titulo} className="group rounded-2xl border border-zinc-200 p-6 transition hover:-translate-y-1 hover:border-feras-ouro hover:shadow-lg">
+              <div className="grid h-12 w-12 place-items-center rounded-xl bg-feras-preto text-feras-amarelo transition group-hover:bg-feras-amarelo group-hover:text-feras-preto">
                 <Icone nome={v.icone} />
               </div>
-              <h3 className="mt-5 text-xl font-black text-apito-navy">{v.titulo}</h3>
+              <h3 className="mt-5 text-xl font-black text-feras-preto">{v.titulo}</h3>
               <p className="mt-2 text-zinc-600">{v.texto}</p>
             </div>
           ))}
@@ -252,8 +260,8 @@ export default function Feras() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {ESCOLINHA.turmas.map((t) => (
               <div key={t.categoria} className="relative overflow-hidden rounded-2xl bg-white p-6 shadow-sm ring-1 ring-zinc-200">
-                <div aria-hidden className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-apito-lima/30" />
-                <p className="relative text-3xl font-black text-apito-navy">{t.categoria}</p>
+                <div aria-hidden className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-feras-amarelo/30" />
+                <p className="relative text-3xl font-black text-feras-preto">{t.categoria}</p>
                 <p className="relative mt-1 text-sm font-medium text-zinc-500">Nascidos em {t.nascidos}</p>
                 <dl className="mt-5 space-y-2 text-sm">
                   <div className="flex justify-between gap-4 border-t border-zinc-100 pt-2">
@@ -266,16 +274,16 @@ export default function Feras() {
                   </div>
                 </dl>
                 <a
-                  href={linkWhats(`Olá! Quero uma aula experimental para a turma ${t.categoria} da ${ESCOLINHA.nome}.`)}
+                  href={linkWhats(`Olá! Quero uma aula experimental para a turma ${t.categoria} do ${ESCOLINHA.nome}.`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-emerald-700 hover:underline"
+                  className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-amber-600 hover:underline"
                 >
                   Quero essa turma →
                 </a>
               </div>
             ))}
-            <div className="flex flex-col justify-center rounded-2xl bg-apito-navy p-6 text-white">
+            <div className="flex flex-col justify-center rounded-2xl bg-feras-preto p-6 text-white">
               <p className="text-lg font-black">Não sabe a categoria?</p>
               <p className="mt-2 text-sm text-white/70">Mande o ano de nascimento no WhatsApp que a gente indica a turma certa.</p>
               <BotaoWhats className="mt-5 px-5 py-3 text-sm">Perguntar agora</BotaoWhats>
@@ -285,18 +293,18 @@ export default function Feras() {
       </section>
 
       {/* App */}
-      <section id="app" className="relative overflow-hidden bg-apito-navy py-20 text-white md:py-28">
-        <div aria-hidden className="absolute -left-40 top-1/3 h-96 w-96 rounded-full bg-apito-ciano/15 blur-3xl" />
+      <section id="app" className="relative overflow-hidden bg-feras-preto py-20 text-white md:py-28">
+        <div aria-hidden className="absolute -left-40 top-1/3 h-96 w-96 rounded-full bg-feras-ouro/15 blur-3xl" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 md:grid-cols-2">
           <div>
             <Titulo selo="Bônus para a família" claro>A escolinha inteira no seu celular.</Titulo>
             <p className="-mt-4 mb-8 text-white/70">
-              Pais e responsáveis acompanham tudo pelo app da escolinha. Entra com o celular, sem senha para decorar.
+              Pais e responsáveis acompanham tudo pelo app ApitoNaBase. Entra com o celular, sem senha para decorar.
             </p>
             <ul className="space-y-5">
               {APP.map((a, i) => (
                 <li key={a.titulo} className="flex gap-4">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-apito-lima font-black text-apito-navy">{i + 1}</span>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-feras-amarelo font-black text-feras-preto">{i + 1}</span>
                   <div>
                     <p className="font-bold">{a.titulo}</p>
                     <p className="text-sm text-white/65">{a.texto}</p>
@@ -304,13 +312,19 @@ export default function Feras() {
                 </li>
               ))}
             </ul>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link href={ESCOLINHA.app} className="inline-flex items-center justify-center rounded-full bg-feras-amarelo px-6 py-3.5 font-bold text-feras-preto transition hover:scale-[1.03]">
+                Abrir o app ApitoNaBase
+              </Link>
+              <p className="text-xs text-white/55">Entre com o celular cadastrado na escolinha.</p>
+            </div>
           </div>
 
           {/* Celular ilustrativo */}
-          <div className="mx-auto w-64 rounded-[2.5rem] border-[10px] border-[#0d2b5a] bg-zinc-50 p-4 shadow-[0_30px_80px_-20px_rgba(8,240,242,0.35)]">
+          <div className="mx-auto w-64 rounded-[2.5rem] border-[10px] border-zinc-800 bg-zinc-50 p-4 shadow-[0_30px_80px_-20px_rgba(233,168,43,0.45)]">
             <div className="mx-auto mb-4 h-1.5 w-16 rounded-full bg-zinc-300" />
             <p className="text-xs font-semibold text-zinc-500">Olá, família!</p>
-            <p className="text-lg font-black text-apito-navy">Seu fera</p>
+            <p className="text-lg font-black text-feras-preto">Seu fera</p>
             <div className="mt-4 rounded-xl bg-white p-3 shadow-sm ring-1 ring-zinc-200">
               <p className="text-xs text-zinc-500">Frequência no mês</p>
               <div className="mt-2 flex gap-1">
@@ -323,10 +337,10 @@ export default function Feras() {
               <p className="text-xs text-zinc-500">Mensalidade</p>
               <p className="font-bold text-emerald-600">Paga via Pix ✓</p>
             </div>
-            <div className="mt-3 rounded-xl bg-apito-navy p-3 text-white">
-              <p className="text-xs text-apito-ciano">Convocação</p>
+            <div className="mt-3 rounded-xl bg-feras-preto p-3 text-white">
+              <p className="text-xs text-feras-ouro">Convocação</p>
               <p className="text-sm font-bold">Torneio de sábado</p>
-              <span className="mt-2 inline-block rounded-full bg-apito-lima px-3 py-1 text-xs font-bold text-apito-navy">Confirmar presença</span>
+              <span className="mt-2 inline-block rounded-full bg-feras-amarelo px-3 py-1 text-xs font-bold text-feras-preto">Confirmar presença</span>
             </div>
           </div>
         </div>
@@ -338,11 +352,11 @@ export default function Feras() {
         {/* TROCAR: substitua os blocos por <img> com fotos autorizadas pelos responsáveis */}
         <div className="grid auto-rows-[9rem] grid-cols-2 gap-3 md:auto-rows-[11rem] md:grid-cols-4">
           {[
-            { t: "Treino", c: "md:col-span-2 md:row-span-2 from-apito-navy to-[#0d3a7a]" },
-            { t: "Gol!", c: "from-apito-lima to-emerald-400" },
-            { t: "Torneio", c: "from-apito-ciano to-sky-500" },
-            { t: "Time unido", c: "from-[#0d3a7a] to-apito-ciano" },
-            { t: "Medalhas", c: "from-amber-300 to-apito-lima" },
+            { t: "Treino", c: "md:col-span-2 md:row-span-2 from-feras-preto to-[#262626]" },
+            { t: "Gol!", c: "from-feras-amarelo to-amber-500" },
+            { t: "Torneio", c: "from-feras-ouro to-orange-500" },
+            { t: "Time unido", c: "from-[#262626] to-feras-ouro" },
+            { t: "Medalhas", c: "from-zinc-700 to-feras-preto" },
           ].map((g) => (
             <div key={g.t} className={`relative grid place-items-center overflow-hidden rounded-2xl bg-gradient-to-br ${g.c}`}>
               <Icone nome="bola" className="absolute -bottom-6 -right-6 h-32 w-32 text-white/15" />
@@ -358,10 +372,10 @@ export default function Feras() {
           <Titulo selo="Dúvidas">Perguntas que os pais sempre fazem.</Titulo>
           <div className="space-y-3">
             {FAQ.map((f) => (
-              <details key={f.p} className="group rounded-2xl bg-white p-5 ring-1 ring-zinc-200 open:ring-apito-ciano">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-apito-navy">
+              <details key={f.p} className="group rounded-2xl bg-white p-5 ring-1 ring-zinc-200 open:ring-feras-ouro">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-feras-preto">
                   {f.p}
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-apito-navy text-apito-lima transition group-open:rotate-45">+</span>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-feras-preto text-feras-amarelo transition group-open:rotate-45">+</span>
                 </summary>
                 <p className="mt-3 text-zinc-600">{f.r}</p>
               </details>
@@ -372,40 +386,42 @@ export default function Feras() {
 
       {/* Chamada final */}
       <section className="px-5 py-20">
-        <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-apito-lima via-[#7ff57a] to-apito-ciano px-6 py-14 text-center text-apito-navy">
+        <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-feras-amarelo to-feras-ouro px-6 py-14 text-center text-feras-preto">
           <Icone nome="bola" className="absolute -left-10 -top-10 h-48 w-48 text-white/25" />
           <h2 className="relative text-3xl font-black sm:text-5xl">Bora virar fera?</h2>
-          <p className="relative mx-auto mt-4 max-w-xl text-lg font-medium text-apito-navy/80">
+          <p className="relative mx-auto mt-4 max-w-xl text-lg font-medium text-feras-preto/80">
             A primeira aula é por nossa conta. Chame no WhatsApp e escolha o melhor dia.
           </p>
           <a
             href={linkWhats(MSG_AULA)}
             target="_blank"
             rel="noopener noreferrer"
-            className="relative mt-8 inline-flex items-center gap-2 rounded-full bg-apito-navy px-7 py-4 text-lg font-bold text-white transition hover:scale-[1.03]"
+            className="relative mt-8 inline-flex items-center gap-2 rounded-full bg-feras-preto px-7 py-4 text-lg font-bold text-white transition hover:scale-[1.03]"
           >
-            <Icone nome="whats" className="h-6 w-6 text-apito-lima" />
+            <Icone nome="whats" className="h-6 w-6 text-feras-amarelo" />
             Falar no WhatsApp
           </a>
         </div>
       </section>
 
       {/* Rodapé */}
-      <footer className="bg-apito-navy text-white/70">
+      <footer className="bg-feras-preto text-white/70">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm md:flex-row md:items-center md:justify-between">
           <div>
             <p className="text-base font-black text-white">{ESCOLINHA.nome}</p>
             <p className="mt-1">{ESCOLINHA.endereco} · {ESCOLINHA.cidade}</p>
-            {ESCOLINHA.instagram && (
-              <a href={`https://instagram.com/${ESCOLINHA.instagram}`} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block hover:text-white">
-                @{ESCOLINHA.instagram}
+            <p className="mt-1 flex flex-wrap gap-x-4">
+              <a href={linkWhats(MSG_AULA)} target="_blank" rel="noopener noreferrer" className="hover:text-white">WhatsApp {ESCOLINHA.whatsappExibir}</a>
+              <a href={`https://www.instagram.com/${ESCOLINHA.instagram}/`} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                Instagram @{ESCOLINHA.instagram}
               </a>
-            )}
+            </p>
+            <p className="mt-3 text-xs text-white/45">{ESCOLINHA.razaoSocial} · CNPJ {ESCOLINHA.cnpj}</p>
           </div>
           <div className="flex items-center gap-4">
-            <Link href="/login" className="rounded-full border border-white/20 px-4 py-2 font-semibold text-white hover:bg-white/10">Área da família</Link>
+            <Link href={ESCOLINHA.app} className="rounded-full border border-white/20 px-4 py-2 font-semibold text-white hover:bg-white/10">App ApitoNaBase</Link>
             <p className="text-xs">
-              Feito com <span className="font-bold text-apito-lima">ApitoNaBase</span>
+              Feito com <span className="font-bold text-feras-amarelo">ApitoNaBase</span>
             </p>
           </div>
         </div>
