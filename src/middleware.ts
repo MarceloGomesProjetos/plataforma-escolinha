@@ -36,6 +36,15 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  // Visitante sem login na raiz vê a landing da escolinha, se configurada
+  // (variável do Worker PAGINA_INICIAL_PUBLICA, ex.: /feras). Sem ela, vai para o login.
+  const inicial = process.env.PAGINA_INICIAL_PUBLICA;
+  if (!user && request.nextUrl.pathname === "/" && inicial?.startsWith("/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = inicial;
+    return NextResponse.rewrite(url);
+  }
+
   const publica = PUBLICAS.some((p) => request.nextUrl.pathname.startsWith(p));
   if (!user && !publica) {
     const url = request.nextUrl.clone();
