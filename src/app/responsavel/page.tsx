@@ -5,18 +5,24 @@ import { DIAS } from "@/lib/categoria";
 export default async function MeusFilhos() {
   const ctx = await obterContexto();
   const supabase = await criarClienteServidor();
-  const { data: alunos } = await supabase
+  let q = supabase
     .from("alunos_com_categoria")
     .select("id, nome, categoria, turma_alunos(turmas(nome, dias_semana, horario_inicio, local))")
     .eq("escolinha_id", ctx.escolinha.id)
     .eq("ativo", true)
     .order("nome");
+  // Quem também é da equipe enxerga todos os alunos pelo banco; aqui mostramos só os próprios filhos
+  if (ctx.responsavelId) {
+    const { data: vinculos } = await supabase.from("aluno_responsaveis").select("aluno_id").eq("responsavel_id", ctx.responsavelId);
+    q = q.in("id", (vinculos ?? []).map((v) => v.aluno_id));
+  }
+  const { data: alunos } = await q;
   type A = { id: string; nome: string; categoria: string; turma_alunos: { turmas: { nome: string; dias_semana: number[]; horario_inicio: string | null; local: string | null } | null }[] };
   const lista = (alunos ?? []) as unknown as A[];
 
   // Frequência dos últimos 60 dias
   const desde = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
-  const { data: pres } = await supabase.from("presencas").select("aluno_id, status, chamadas!inner(data)").gte("chamadas.data", desde);
+  const { data: pres } = await supabase.from("presencas").select("aluno_id, status, chamadas!inner(data)").gte("chamadas.data", desde).in("aluno_id", lista.map((a) => a.id));
   const freq: Record<string, { total: number; presentes: number }> = {};
   for (const p of pres ?? []) {
     const f = (freq[p.aluno_id] ??= { total: 0, presentes: 0 });

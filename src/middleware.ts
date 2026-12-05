@@ -5,7 +5,7 @@ const PUBLICAS = ["/login", "/feras", "/manifest.webmanifest", "/sw.js", "/offli
 
 // Primeiros segmentos usados pelo app. Qualquer outro endereço de um segmento só (/<slug>)
 // é a landing pública de uma escolinha.
-const RESERVADAS = new Set(["admin", "treinador", "responsavel", "sem-acesso", "login", "offline", "api", "plataforma"]);
+const RESERVADAS = new Set(["admin", "treinador", "responsavel", "sem-acesso", "login", "offline", "api", "plataforma", "escolher-perfil"]);
 
 function ehLanding(caminho: string) {
   const m = caminho.match(/^\/([a-z0-9-]+)\/?$/);

@@ -44,12 +44,20 @@ O endereço antigo `/feras` continua funcionando e mostra a página da `feras-fu
 
 ## Perfis
 
-| Perfil | Entra em | Como ganha acesso |
-| --- | --- | --- |
-| Admin | `/admin` | Cadastrado na tabela `equipe` com papel admin |
-| Treinador | `/treinador` | Admin cadastra em Equipe; o acesso libera no primeiro login com o celular |
-| Responsável | `/responsavel` | Cadastrado junto com o aluno; libera no primeiro login com o celular |
-| Super admin | todas | Linha em `super_admins` |
+| Perfil | Entra em | Vê | Como ganha acesso |
+| --- | --- | --- | --- |
+| Superusuário (FloripaShort) | `/plataforma` | Todas as escolinhas, com a marca ApitoNaBase. Cria escolinhas e entra em qualquer uma como admin | Linha em `super_admins` (não precisa estar na `equipe`) |
+| Admin da escolinha | `/admin` | Tudo da própria escolinha | Cadastrado em Equipe com papel admin (o primeiro vem do painel da plataforma) |
+| Treinador | `/treinador` | Chamada das turmas dele | Admin cadastra em Equipe; o acesso libera no primeiro login com o celular |
+| Responsável | `/responsavel` | Só os próprios filhos | Cadastrado junto com o aluno; libera no primeiro login com o celular |
+
+Uma pessoa pode ter mais de um perfil (ex.: treinador que também é pai de aluno, ou admin de duas escolinhas). Nesse caso ela escolhe em `/escolher-perfil` ao entrar e pode trocar pelo link "Trocar perfil" no cabeçalho. A escolha fica em cookie; o acesso é sempre conferido no banco pelas políticas RLS.
+
+Para tornar alguém superusuário (depois do primeiro login dessa pessoa):
+
+```sql
+insert into super_admins (user_id) select id from auth.users where phone = '55DDDNUMERO';
+```
 
 ## Regras importantes
 
