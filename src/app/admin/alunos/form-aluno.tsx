@@ -3,10 +3,11 @@ import { useActionState, useState } from "react";
 import { salvarAluno } from "./actions";
 import { categoriaDe } from "@/lib/categoria";
 import type { Turma } from "@/lib/tipos";
+import { formatarCpf } from "@/lib/cpf";
 
 export type Resp = { nome: string; telefone: string; email: string | null; cpf: string | null; parentesco: string | null };
 export type AlunoForm = {
-  id?: string; nome: string; data_nascimento: string; observacoes_saude: string | null;
+  id?: string; nome: string; data_nascimento: string; cpf: string | null; observacoes_saude: string | null;
   desconto_percentual: number; ativo: boolean; responsaveis: Resp[];
 };
 
@@ -32,6 +33,10 @@ export function FormAluno({ aluno, turmas, ajuste }: { aluno?: AlunoForm; turmas
             <label className="rotulo" htmlFor="nasc">Data de nascimento</label>
             <input id="nasc" name="data_nascimento" type="date" className="campo" required value={nasc} onChange={(e) => setNasc(e.target.value)} />
             {categoria && <p className="mt-1 text-sm text-zinc-600">Categoria: <b>{categoria}</b></p>}
+          </div>
+          <div>
+            <label className="rotulo" htmlFor="cpf">CPF do aluno <span className="font-normal text-zinc-500">(opcional)</span></label>
+            <input id="cpf" name="cpf" inputMode="numeric" className="campo" placeholder="000.000.000-00" defaultValue={formatarCpf(aluno?.cpf)} />
           </div>
           <div>
             <label className="rotulo" htmlFor="desc">Desconto ou bolsa (%)</label>
