@@ -16,7 +16,8 @@ export function AutorizarPessoa({ escolinhas }: { escolinhas: { id: string; nome
         <option value="treinador">Treinador</option>
       </select>
       <input name="nome" className="campo" placeholder="Nome" required />
-      <input name="telefone" className="campo" inputMode="tel" placeholder="Celular (47) 99999-9999" required />
+      <input name="email" type="email" className="campo" inputMode="email" autoCapitalize="none" placeholder="E-mail" required />
+      <input name="telefone" className="campo sm:col-span-2" inputMode="tel" placeholder="Celular (opcional)" />
       <button className="botao sm:col-span-2" disabled={enviando}>{enviando ? "Autorizando…" : "Autorizar"}</button>
       {estado.erro && <p className="text-sm text-red-600 sm:col-span-2">{estado.erro}</p>}
       {estado.ok && <p className="text-sm text-green-700 sm:col-span-2">{estado.ok}</p>}

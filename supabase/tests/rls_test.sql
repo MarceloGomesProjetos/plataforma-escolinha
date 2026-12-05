@@ -8,12 +8,19 @@ insert into auth.users values
 insert into escolinhas (id,nome,slug) values
  ('10000000-0000-0000-0000-000000000001','Escolinha A','escolinha-a'),
  ('10000000-0000-0000-0000-000000000002','Escolinha B','escolinha-b');
-insert into equipe (escolinha_id,papel,nome,telefone) values
- ('10000000-0000-0000-0000-000000000001','admin','Admin A','5548900000001'),
- ('10000000-0000-0000-0000-000000000001','treinador','Treinador A','5548900000002'),
- ('10000000-0000-0000-0000-000000000002','admin','Admin B','5548900000004');
-insert into responsaveis (id,escolinha_id,nome,telefone) values
- ('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','Mãe 1','5548900000003');
+insert into equipe (escolinha_id,papel,nome,telefone,email) values
+ ('10000000-0000-0000-0000-000000000001','admin','Admin A','5548900000001',null),
+ ('10000000-0000-0000-0000-000000000001','treinador','Treinador A',null,' Treinador@A.com '),
+ ('10000000-0000-0000-0000-000000000002','admin','Admin B','5548900000004',null);
+insert into responsaveis (id,escolinha_id,nome,telefone,email) values
+ ('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','Mãe 1','5548900000003','Mae1@X.com');
+
+-- Equipe sem e-mail e sem celular deve falhar
+do $$ begin
+  begin insert into equipe (escolinha_id,papel,nome) values ('10000000-0000-0000-0000-000000000001','treinador','Sem contato');
+    raise exception 'FALHOU: equipe sem contato aceita';
+  exception when check_violation then null; end;
+end $$;
 insert into alunos (id,escolinha_id,nome,data_nascimento) values
  ('30000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','Filho 1','2017-05-01'),
  ('30000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001','Outro aluno','2015-02-01'),
@@ -40,10 +47,15 @@ create or replace function pg_temp.como(uid text, phone text) returns void langu
   perform set_config('request.jwt.claim.sub', uid, false);
   perform set_config('request.jwt.claims', json_build_object('sub',uid,'phone',phone)::text, false);
 end $$;
-select pg_temp.como('00000000-0000-0000-0000-00000000000a','5548900000001'); select vincular_meu_telefone();
-select pg_temp.como('00000000-0000-0000-0000-00000000000b','5548900000002'); select vincular_meu_telefone();
-select pg_temp.como('00000000-0000-0000-0000-00000000000c','5548900000003'); select vincular_meu_telefone();
-select pg_temp.como('00000000-0000-0000-0000-00000000000d','5548900000004'); select vincular_meu_telefone();
+create or replace function pg_temp.como_email(uid text, email text) returns void language plpgsql as $$ begin
+  perform set_config('request.jwt.claim.sub', uid, false);
+  perform set_config('request.jwt.claims', json_build_object('sub',uid,'email',email)::text, false);
+end $$;
+-- Admin A e Admin B entram pelo celular; Treinador A e Mãe 1 pelo e-mail
+select pg_temp.como('00000000-0000-0000-0000-00000000000a','5548900000001'); select vincular_meu_login();
+select pg_temp.como_email('00000000-0000-0000-0000-00000000000b','treinador@a.com'); select vincular_meu_login();
+select pg_temp.como_email('00000000-0000-0000-0000-00000000000c','mae1@x.com'); select vincular_meu_telefone();
+select pg_temp.como('00000000-0000-0000-0000-00000000000d','5548900000004'); select vincular_meu_login();
 
 -- Admin A vê 2 alunos (não vê o da B)
 select pg_temp.como('00000000-0000-0000-0000-00000000000a','5548900000001');

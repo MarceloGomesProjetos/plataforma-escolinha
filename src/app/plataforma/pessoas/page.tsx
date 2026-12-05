@@ -1,7 +1,7 @@
 import { exigirSuperusuario } from "@/lib/contexto";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { formatarTelefone } from "@/lib/telefone";
-import { alternarAtivo, mudarPapel } from "./actions";
+import { alternarAtivo, definirEmail, mudarPapel } from "./actions";
 import { AutorizarPessoa } from "./autorizar";
 
 /** Superusuário: quem tem acesso a cada escolinha (admins e treinadores), com troca de perfil. */
@@ -12,7 +12,7 @@ export default async function Pessoas({ searchParams }: { searchParams: Promise<
   const [{ data: escolinhas }, { data: equipe }, { count: responsaveis }] = await Promise.all([
     supabase.from("escolinhas").select("id, nome").order("nome"),
     (() => {
-      let q = supabase.from("equipe").select("id, nome, telefone, papel, ativo, user_id, escolinha_id, escolinhas(nome)").order("nome");
+      let q = supabase.from("equipe").select("id, nome, email, telefone, papel, ativo, user_id, escolinha_id, escolinhas(nome)").order("nome");
       if (filtro) q = q.eq("escolinha_id", filtro);
       return q;
     })(),
@@ -22,7 +22,7 @@ export default async function Pessoas({ searchParams }: { searchParams: Promise<
       return q;
     })(),
   ]);
-  type P = { id: string; nome: string; telefone: string; papel: string; ativo: boolean; user_id: string | null; escolinhas: { nome: string } | null };
+  type P = { id: string; nome: string; email: string | null; telefone: string | null; papel: string; ativo: boolean; user_id: string | null; escolinhas: { nome: string } | null };
   const lista = (equipe ?? []) as unknown as P[];
 
   return (
@@ -41,9 +41,16 @@ export default async function Pessoas({ searchParams }: { searchParams: Promise<
             <span className="min-w-48 flex-1">
               <span className={`block font-medium ${p.ativo ? "" : "text-zinc-400 line-through"}`}>{p.nome}</span>
               <span className="text-sm text-zinc-500">
-                {p.escolinhas?.nome} · {formatarTelefone(p.telefone)} · {p.user_id ? "já entrou" : "ainda não entrou"}
+                {[p.escolinhas?.nome, p.email, p.telefone && formatarTelefone(p.telefone)].filter(Boolean).join(" · ")} · {p.user_id ? "já entrou" : "ainda não entrou"}
               </span>
             </span>
+            {!p.email && (
+              <form action={definirEmail} className="flex items-center gap-2">
+                <input type="hidden" name="id" value={p.id} />
+                <input name="email" type="email" className="campo py-1 text-sm" placeholder="E-mail para entrar" required />
+                <button className="text-sm text-zinc-500 underline">Salvar</button>
+              </form>
+            )}
             <form action={mudarPapel} className="flex items-center gap-2">
               <input type="hidden" name="id" value={p.id} />
               <select name="papel" defaultValue={p.papel} className="campo py-1 text-sm">
