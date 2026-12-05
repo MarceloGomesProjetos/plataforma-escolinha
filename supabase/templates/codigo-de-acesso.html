@@ -1,0 +1,8 @@
+<!-- Cole este HTML em Supabase > Authentication > Emails, nos modelos "Magic link" e "Confirm signup".
+     Assunto sugerido: "Seu código de acesso: {{ .Token }}" -->
+<div style="font-family: Arial, sans-serif; max-width: 420px; margin: 0 auto; padding: 24px; color: #0f172a;">
+  <h2 style="margin: 0 0 12px;">Seu código de acesso</h2>
+  <p style="margin: 0 0 16px;">Digite este código no app para entrar:</p>
+  <p style="font-size: 32px; font-weight: bold; letter-spacing: 8px; margin: 0 0 16px;">{{ .Token }}</p>
+  <p style="margin: 0; color: #64748b; font-size: 13px;">O código vale por poucos minutos. Se você não pediu, ignore este e-mail.</p>
+</div>

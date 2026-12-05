@@ -38,7 +38,7 @@ export const listarPerfis = cache(async (): Promise<{ userId: string; perfis: Pe
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  await supabase.rpc("vincular_meu_telefone");
+  await supabase.rpc("vincular_meu_login");
 
   const [{ data: sa }, { data: eq }, { data: resp }] = await Promise.all([
     supabase.from("super_admins").select("user_id").eq("user_id", user.id).maybeSingle(),

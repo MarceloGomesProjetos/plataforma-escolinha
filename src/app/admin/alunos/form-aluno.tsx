@@ -78,7 +78,7 @@ export function FormAluno({ aluno, turmas, ajuste }: { aluno?: AlunoForm; turmas
               <input name={`resp${i}_parentesco`} className="campo" placeholder="Mãe, pai, avó..." defaultValue={r(i - 1)?.parentesco ?? ""} />
             </div>
             <div>
-              <label className="rotulo">E-mail (opcional)</label>
+              <label className="rotulo">E-mail (usado para entrar no app)</label>
               <input name={`resp${i}_email`} type="email" className="campo" defaultValue={r(i - 1)?.email ?? ""} />
             </div>
             <div>

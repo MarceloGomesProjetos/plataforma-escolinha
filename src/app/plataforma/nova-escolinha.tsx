@@ -23,7 +23,8 @@ export function NovaEscolinha() {
       </select>
       <span />
       <input name="admin_nome" className="campo" placeholder="Nome do admin" required />
-      <input name="admin_telefone" className="campo" inputMode="tel" placeholder="Celular do admin" required />
+      <input name="admin_email" type="email" className="campo" inputMode="email" autoCapitalize="none" placeholder="E-mail do admin" required />
+      <input name="admin_telefone" className="campo" inputMode="tel" placeholder="Celular do admin (opcional)" />
       <button className="botao sm:col-span-2" disabled={enviando}>{enviando ? "Criando…" : "Criar escolinha"}</button>
       {estado.erro && <p className="text-sm text-red-600 sm:col-span-2">{estado.erro}</p>}
       {estado.ok && <p className="text-sm text-green-700 sm:col-span-2">{estado.ok}</p>}
