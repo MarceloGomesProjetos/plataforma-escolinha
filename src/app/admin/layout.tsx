@@ -7,6 +7,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <>
       <Cabecalho
         escolinha={ctx.escolinha}
+        plataforma={ctx.papel === "super_admin"}
         links={[
           { href: "/admin", rotulo: "Início" },
           { href: "/admin/alunos", rotulo: "Alunos" },

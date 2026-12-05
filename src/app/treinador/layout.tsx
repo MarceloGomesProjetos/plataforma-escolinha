@@ -6,7 +6,7 @@ export default async function TreinadorLayout({ children }: { children: React.Re
   const links = ctx.papel === "treinador" ? [] : [{ href: "/admin", rotulo: "Voltar ao painel" }, { href: "/treinador", rotulo: "Chamada" }];
   return (
     <>
-      <Cabecalho escolinha={ctx.escolinha} links={links} />
+      <Cabecalho escolinha={ctx.escolinha} plataforma={ctx.papel === "super_admin"} links={links} />
       <main className="mx-auto max-w-xl p-4">{children}</main>
     </>
   );
