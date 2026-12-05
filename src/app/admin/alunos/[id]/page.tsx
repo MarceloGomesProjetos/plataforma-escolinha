@@ -9,7 +9,7 @@ export default async function EditarAluno({ params }: { params: Promise<{ id: st
   const supabase = await criarClienteServidor();
   const { data: a } = await supabase
     .from("alunos")
-    .select("id, nome, data_nascimento, observacoes_saude, desconto_percentual, ativo, aluno_responsaveis(principal, parentesco, responsaveis(nome, telefone, email, cpf))")
+    .select("id, nome, data_nascimento, cpf, observacoes_saude, desconto_percentual, ativo, aluno_responsaveis(principal, parentesco, responsaveis(nome, telefone, email, cpf))")
     .eq("id", id).maybeSingle();
   if (!a) notFound();
   const { data: turmas } = await supabase.from("turmas").select("id, nome, categoria").eq("escolinha_id", ctx.escolinha.id).eq("ativa", true);

@@ -9,7 +9,7 @@ type Linha = {
   aluno_responsaveis: { principal: boolean; responsaveis: { nome: string; telefone: string } | null }[];
 };
 
-export default async function Alunos({ searchParams }: { searchParams: Promise<{ q?: string; cat?: string; sem_turma?: string; inativos?: string }> }) {
+export default async function Alunos({ searchParams }: { searchParams: Promise<{ q?: string; cat?: string; sem_turma?: string; sem_resp?: string; inativos?: string }> }) {
   const sp = await searchParams;
   const ctx = await obterContexto();
   const supabase = await criarClienteServidor();
@@ -25,6 +25,7 @@ export default async function Alunos({ searchParams }: { searchParams: Promise<{
   const { data } = await query;
   let alunos = (data ?? []) as unknown as Linha[];
   if (sp.sem_turma) alunos = alunos.filter((a) => a.turma_alunos.length === 0);
+  if (sp.sem_resp) alunos = alunos.filter((a) => a.aluno_responsaveis.length === 0);
   const categorias = [...new Set(alunos.map((a) => a.categoria))].sort((a, b) => parseInt(a.slice(4)) - parseInt(b.slice(4)));
 
   return (
@@ -41,6 +42,7 @@ export default async function Alunos({ searchParams }: { searchParams: Promise<{
           {categorias.map((c) => <option key={c}>{c}</option>)}
         </select>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="inativos" value="1" defaultChecked={!!sp.inativos} /> Mostrar inativos</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="sem_resp" value="1" defaultChecked={!!sp.sem_resp} /> Só sem responsável</label>
         <button className="botao-sec">Filtrar</button>
       </form>
       <ul className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white">

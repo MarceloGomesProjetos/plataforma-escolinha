@@ -4,6 +4,10 @@ import { redirect } from "next/navigation";
 import { exigirPapel } from "@/lib/contexto";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { normalizarTelefone } from "@/lib/telefone";
+import { cpfValido, limparCpf } from "@/lib/cpf";
+
+const erroAluno = (m: string) =>
+  new Error(m.includes("alunos_escolinha_cpf_unico") ? "Já existe outro aluno com este CPF." : m);
 
 export type EstadoForm = { erro?: string; ok?: string } | undefined;
 
@@ -52,6 +56,9 @@ export async function salvarAluno(_: EstadoForm, form: FormData): Promise<Estado
   const nascimento = String(form.get("data_nascimento") ?? "");
   if (!nome || !nascimento) return { erro: "Preencha nome e data de nascimento." };
 
+  const cpf = limparCpf(String(form.get("cpf") ?? ""));
+  if (cpf && !cpfValido(cpf)) return { erro: "CPF do aluno inválido. Confira os números ou deixe em branco." };
+
   const responsaveis = lerResponsaveis(form);
   if (responsaveis.length === 0) return { erro: "Cadastre pelo menos um responsável." };
   for (const r of responsaveis) {
@@ -63,6 +70,7 @@ export async function salvarAluno(_: EstadoForm, form: FormData): Promise<Estado
     escolinha_id: ctx.escolinha.id,
     nome,
     data_nascimento: nascimento,
+    cpf: cpf || null,
     observacoes_saude: String(form.get("observacoes_saude") ?? "").trim() || null,
     desconto_percentual: Number(form.get("desconto_percentual") || 0),
     ativo: form.get("ativo") !== null || !id,
@@ -72,10 +80,10 @@ export async function salvarAluno(_: EstadoForm, form: FormData): Promise<Estado
   try {
     if (id) {
       const { error } = await supabase.from("alunos").update(dados).eq("id", id);
-      if (error) throw new Error(error.message);
+      if (error) throw erroAluno(error.message);
     } else {
       const { data, error } = await supabase.from("alunos").insert(dados).select("id").single();
-      if (error) throw new Error(error.message);
+      if (error) throw erroAluno(error.message);
       alunoId = data.id;
     }
     await supabase.from("aluno_responsaveis").delete().eq("aluno_id", alunoId!);
