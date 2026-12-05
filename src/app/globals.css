@@ -1,5 +1,25 @@
 @import "tailwindcss";
 
+/* Tailwind 4 tirou o cursor de mãozinha dos botões; devolve para tudo que é clicável */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  input[type="submit"]:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  select:not(:disabled),
+  label[for],
+  summary,
+  a[href] {
+    cursor: pointer;
+  }
+  button:disabled,
+  input:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
+}
+
 :root {
   --cor-primaria: #15803d;
   --cor-secundaria: #facc15;
