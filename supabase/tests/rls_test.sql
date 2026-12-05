@@ -93,6 +93,51 @@ select pg_temp.como('00000000-0000-0000-0000-00000000000d','5548900000004');
 select (select count(*) from alunos) = 1 and (select count(*) from turmas) = 0 and (select count(*) from chamadas) = 0 as ok \gset
 \if :ok \echo 'ok escolinha B isolada' \else \echo 'FALHOU isolamento B' \quit \endif
 
+-- Financeiro: mensalidades
+select pg_temp.como('00000000-0000-0000-0000-00000000000a','5548900000001');
+insert into cobrancas (escolinha_id,aluno_id,competencia,valor,vencimento) values
+ ('10000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001','2027-02-01',120,'2027-02-10'),
+ ('10000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000002','2027-02-01',120,'2027-02-10');
+\echo 'ok admin gera mensalidades'
+do $$ begin
+  begin insert into cobrancas (escolinha_id,aluno_id,competencia,valor,vencimento) values
+    ('10000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001','2027-02-01',120,'2027-02-10');
+    raise exception 'FALHOU: mensalidade duplicada no mês';
+  exception when unique_violation then null; end;
+end $$;
+\echo 'ok uma mensalidade por aluno por mês'
+do $$ begin
+  begin insert into cobrancas (escolinha_id,aluno_id,competencia,valor,vencimento) values
+    ('10000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000003','2027-02-01',120,'2027-02-10');
+    raise exception 'FALHOU: cobrança com aluno de outra escolinha';
+  exception when raise_exception then if sqlerrm like 'FALHOU%' then raise; end if; end;
+end $$;
+\echo 'ok cobrança não mistura escolinhas'
+do $$ begin
+  begin perform 1 from asaas_credenciais;
+    raise exception 'FALHOU: admin leu credenciais do Asaas';
+  exception when insufficient_privilege then null; end;
+end $$;
+\echo 'ok credenciais do Asaas invisíveis'
+do $$ begin
+  begin insert into financeiro_config (escolinha_id, split_valor) values ('10000000-0000-0000-0000-000000000001', 0);
+    raise exception 'FALHOU: admin mudou a taxa da plataforma';
+  exception when insufficient_privilege then null; end;
+end $$;
+\echo 'ok só o superusuário mexe na taxa'
+select pg_temp.como('00000000-0000-0000-0000-00000000000b','5548900000002');
+select count(*) = 0 as ok from cobrancas \gset
+\if :ok \echo 'ok treinador não vê mensalidades' \else \echo 'FALHOU treinador mensalidades' \quit \endif
+select pg_temp.como('00000000-0000-0000-0000-00000000000c','5548900000003');
+select count(*) = 1 as ok from cobrancas \gset
+\if :ok \echo 'ok responsável vê só a mensalidade do filho' \else \echo 'FALHOU responsável mensalidades' \quit \endif
+update cobrancas set status = 'pago';
+select count(*) = 0 as ok from cobrancas where status = 'pago' \gset
+\if :ok \echo 'ok responsável não dá baixa' \else \echo 'FALHOU responsável deu baixa' \quit \endif
+select pg_temp.como('00000000-0000-0000-0000-00000000000d','5548900000004');
+select count(*) = 0 as ok from cobrancas \gset
+\if :ok \echo 'ok mensalidades isoladas da escolinha B' \else \echo 'FALHOU isolamento mensalidades' \quit \endif
+
 -- Anônimo não vê nada
 select pg_temp.como('','');
 select count(*) = 0 as ok from alunos \gset

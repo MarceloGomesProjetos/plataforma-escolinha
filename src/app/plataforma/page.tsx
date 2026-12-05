@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { exigirSuperusuario } from "@/lib/contexto";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { entrarNaEscolinha } from "./actions";
@@ -27,6 +28,7 @@ export default async function Plataforma() {
                   {e.esporte}{e.cidade ? ` · ${e.cidade}` : ""} · {e.alunos[0]?.count ?? 0}/{e.capacidade} alunos · /{e.slug}
                 </span>
               </span>
+              <Link href={`/plataforma/financeiro/${e.id}`} className="botao-sec">Financeiro</Link>
               <form action={entrarNaEscolinha}>
                 <input type="hidden" name="id" value={e.id} />
                 <button className="botao">Entrar como admin</button>
