@@ -2,7 +2,7 @@
 
 Plataforma white-label de gestão para escolinhas e projetos esportivos de base (FloripaShort). Começa pelo futebol e serve para outros esportes. Next.js 15 + Supabase, hospedado no Cloudflare Workers.
 
-Pronto hoje: login por código no e-mail, perfis (superusuário, admin, treinador, responsável), painel da plataforma para várias escolinhas, alunos e responsáveis (com CPF), importação de alunos por planilha, categoria automática por ano de nascimento, turmas, equipe, chamada pelo celular com modo offline, área do responsável, landing pública de cada escolinha com lista de espera. Financeiro (Pix), convocação e lojinha vêm nas fases 3 e 4.
+Pronto hoje: login por código no e-mail, perfis (superusuário, admin, treinador, responsável), painel da plataforma para várias escolinhas, alunos e responsáveis (com CPF), importação de alunos por planilha, categoria automática por ano de nascimento, turmas, equipe, chamada pelo celular com modo offline, área do responsável, landing pública de cada escolinha com lista de espera, mensalidades com Pix pelo Asaas (baixa automática, baixa em dinheiro, inadimplência). Convocação e lojinha vêm na fase 4.
 
 No ar em https://apitonabase.floripashort.com.br (piloto: Feras Futsal).
 
@@ -58,6 +58,10 @@ Cada escolinha tem uma página pública em `/<slug>` (ex.: `/feras-futsal`), com
 O endereço antigo `/feras` continua funcionando e mostra a página da `feras-futsal`.
 
 **Lista de espera:** `escolinhas.capacidade` (padrão 80) define as vagas; a página mostra quantas sobram contando os alunos ativos. Quando lota, o formulário vira lista de espera por ordem de chegada (com consentimento LGPD). O admin acompanha em **Admin > Lista de espera**, chama a família pelo WhatsApp e marca como chamado, matriculado ou desistiu.
+
+## Mensalidades (Pix pelo Asaas)
+
+Cada escolinha cobra pela própria conta Asaas (subconta no CNPJ dela, criada em Plataforma > Financeiro). O app gera a mensalidade do mês por aluno com Pix (QR + copia e cola), dá baixa sozinho pelo webhook `/api/asaas/webhook` (cadastrado automaticamente em cada conta) e permite baixa manual em dinheiro. Taxa da plataforma por split para a carteira da FloripaShort, configurável por escolinha. Variáveis do Worker: `ASAAS_API_KEY`, `ASAAS_WALLET_ID`, `ASAAS_AMBIENTE` e `SUPABASE_SERVICE_ROLE_KEY`. Detalhes e teste no sandbox em `supabase/FINANCEIRO_ASAAS.md`.
 
 ## Alunos
 
