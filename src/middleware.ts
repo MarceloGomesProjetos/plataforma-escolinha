@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLICAS = ["/login", "/feras", "/manifest.webmanifest", "/sw.js", "/offline"];
+const PUBLICAS = ["/login", "/feras", "/manifest.webmanifest", "/sw.js", "/offline", "/api/asaas/webhook"];
 
 // Primeiros segmentos usados pelo app. Qualquer outro endereço de um segmento só (/<slug>)
 // é a landing pública de uma escolinha.
@@ -17,6 +17,8 @@ const AVISO_CONFIG = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><m
 export async function middleware(request: NextRequest) {
   // Landing pública (/feras e /<slug>): não depende de sessão
   if (ehLanding(request.nextUrl.pathname)) return NextResponse.next();
+  // Webhook do Asaas: autenticado pelo token da escolinha, sem sessão
+  if (request.nextUrl.pathname.startsWith("/api/asaas/webhook")) return NextResponse.next();
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const chave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
