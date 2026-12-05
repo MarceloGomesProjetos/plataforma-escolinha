@@ -46,7 +46,7 @@ O endereço antigo `/feras` continua funcionando e mostra a página da `feras-fu
 
 | Perfil | Entra em | Vê | Como ganha acesso |
 | --- | --- | --- | --- |
-| Superusuário (FloripaShort) | `/plataforma` | Todas as escolinhas, com a marca ApitoNaBase. Cria escolinhas e entra em qualquer uma como admin | Linha em `super_admins` (não precisa estar na `equipe`) |
+| Superusuário (FloripaShort) | `/plataforma` | Todas as escolinhas, com a marca ApitoNaBase. Cria escolinhas, entra em qualquer uma como admin e autoriza pessoas (admin/treinador) em qualquer escolinha em `/plataforma/pessoas` | Linha em `super_admins` (não precisa estar na `equipe`) |
 | Admin da escolinha | `/admin` | Tudo da própria escolinha | Cadastrado em Equipe com papel admin (o primeiro vem do painel da plataforma) |
 | Treinador | `/treinador` | Chamada das turmas dele | Admin cadastra em Equipe; o acesso libera no primeiro login com o celular |
 | Responsável | `/responsavel` | Só os próprios filhos | Cadastrado junto com o aluno; libera no primeiro login com o celular |
