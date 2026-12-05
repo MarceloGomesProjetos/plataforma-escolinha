@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { criarClienteNavegador } from "@/lib/supabase/client";
 import { normalizarEmail } from "@/lib/email";
@@ -42,6 +42,11 @@ export default function Login() {
   const [contato, setContato] = useState("");
   const [codigo, setCodigo] = useState("");
   const [erro, setErro] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("erro") === "link")
+      setErro("O link do e-mail venceu ou foi aberto em outro aparelho. Peça um código novo aqui.");
+  }, []);
   const [carregando, setCarregando] = useState(false);
 
   /** Identificador no formato que o Supabase espera, ou nulo se o que foi digitado não serve. */
@@ -60,7 +65,11 @@ export default function Login() {
     const d = destino();
     if (!d) return setErro(canal === "email" ? "Digite um e-mail válido, por exemplo nome@gmail.com." : "Digite o celular com DDD, por exemplo (48) 99999-9999.");
     setCarregando(true);
-    const { error } = await criarClienteNavegador().auth.signInWithOtp(d);
+    const auth = criarClienteNavegador().auth;
+    const { error } =
+      "email" in d
+        ? await auth.signInWithOtp({ email: d.email, options: { emailRedirectTo: `${window.location.origin}/auth/confirmar` } })
+        : await auth.signInWithOtp(d);
     setCarregando(false);
     if (error) {
       console.error("signInWithOtp", error);
