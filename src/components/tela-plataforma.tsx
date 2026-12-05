@@ -6,7 +6,7 @@ export function TelaPlataforma({ children }: { children: React.ReactNode }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/apitonabase-logo.webp" alt="ApitoNaBase, sistema para escolinhas" width={720} height={495} className="mx-auto mb-6 w-64 [mask-image:radial-gradient(ellipse_at_center,black_68%,transparent_100%)]" />
         {children}
-        <p className="mt-10 text-center text-xs text-white/40">ApitoNaBase · versão 2026.12.05-financeiro</p>
+        <p className="mt-10 text-center text-xs text-white/40">ApitoNaBase · versão 2026.12.05-link</p>
       </main>
     </div>
   );

@@ -1,11 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLICAS = ["/login", "/feras", "/manifest.webmanifest", "/sw.js", "/offline", "/api/asaas/webhook"];
+const PUBLICAS = ["/login", "/auth/", "/feras", "/manifest.webmanifest", "/sw.js", "/offline", "/api/asaas/webhook"];
 
 // Primeiros segmentos usados pelo app. Qualquer outro endereço de um segmento só (/<slug>)
 // é a landing pública de uma escolinha.
-const RESERVADAS = new Set(["admin", "treinador", "responsavel", "sem-acesso", "login", "offline", "api", "plataforma", "escolher-perfil"]);
+const RESERVADAS = new Set(["admin", "treinador", "responsavel", "sem-acesso", "login", "offline", "api", "plataforma", "escolher-perfil", "auth"]);
 
 function ehLanding(caminho: string) {
   const m = caminho.match(/^\/([a-z0-9-]+)\/?$/);
